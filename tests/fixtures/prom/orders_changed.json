@@ -1,0 +1,109 @@
+{
+	"orders": [
+		{
+			"id": 900000101,
+			"date_created": "2026-12-28T21:30:00.000000+00:00",
+			"client_first_name": "Петро",
+			"client_second_name": "Іванович",
+			"client_last_name": "Вигаданенко",
+			"client_id": 700000001,
+			"client_notes": "Подзвоніть після 18:00",
+			"products": [
+				{
+					"id": 800000001,
+					"external_id": "",
+					"image": "https://example.com/images/1.jpg",
+					"quantity": 2,
+					"price": "1 234,50 грн",
+					"url": "https://example.com/p/800000001",
+					"name": "Вигаданий товар один",
+					"name_multilang": {
+						"uk": "Вигаданий товар один",
+						"ru": "Вымышленный товар один"
+					},
+					"total_price": "2 469,00 грн",
+					"measure_unit": "шт.",
+					"sku": "PROM-TEST-1"
+				}
+			],
+			"phone": "+380000000001",
+			"email": "prom-buyer@example.com",
+			"price": "2 469,00 грн",
+			"full_price": "2 469,00 грн",
+			"delivery_option": {
+				"id": 1,
+				"name": "Нова Пошта",
+				"shipping_service": "nova_poshta"
+			},
+			"delivery_provider_data": {
+				"provider": "nova_poshta",
+				"type": "W2W",
+				"sender_warehouse_id": null,
+				"recipient_warehouse_id": "00000000-0000-4000-8000-000000000201",
+				"declaration_number": null,
+				"unified_status": null
+			},
+			"delivery_address": "Вигадане, Відділення №1",
+			"delivery_cost": 0,
+			"payment_option": {
+				"id": 1,
+				"name": "Післяплата \"Нова Пошта\""
+			},
+			"payment_data": null,
+			"status": "canceled",
+			"status_name": "Скасовано",
+			"source": "portal"
+		},
+		{
+			"id": 900000102,
+			"date_created": "2026-12-28T08:15:00.000000+00:00",
+			"client_first_name": "Олена",
+			"client_second_name": "",
+			"client_last_name": "Вигадана",
+			"client_notes": "",
+			"products": [
+				{
+					"id": 800000002,
+					"external_id": "PROM-TEST-2",
+					"quantity": 1,
+					"price": "99,90 грн",
+					"name": "Вигаданий товар два",
+					"total_price": "99,90 грн",
+					"measure_unit": "шт.",
+					"sku": ""
+				},
+				{
+					"id": 800000099,
+					"external_id": "",
+					"quantity": 3,
+					"price": "10 грн",
+					"name": "Вигаданий товар три",
+					"total_price": "30 грн",
+					"measure_unit": "шт.",
+					"sku": "PROM-TEST-3"
+				}
+			],
+			"phone": "+380000000002",
+			"email": "",
+			"price": "129,90 грн",
+			"delivery_option": {
+				"id": 2,
+				"name": "Самовивіз"
+			},
+			"delivery_provider_data": null,
+			"delivery_address": "",
+			"payment_option": {
+				"id": 2,
+				"name": "Оплата на картку"
+			},
+			"payment_data": {
+				"type": "evopay",
+				"status": "refunded",
+				"status_modified": "2026-12-29T08:20:00+00:00"
+			},
+			"status": "cancelled",
+			"status_name": "Оплачено",
+			"source": "company_site"
+		}
+	]
+}

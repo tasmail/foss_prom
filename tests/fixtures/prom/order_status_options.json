@@ -1,0 +1,40 @@
+{
+	"order_status_options": [
+		{
+			"id": 1,
+			"title": "Нове",
+			"name": "pending",
+			"type": "default"
+		},
+		{
+			"id": 2,
+			"title": "Прийнято",
+			"name": "received",
+			"type": "default"
+		},
+		{
+			"id": 3,
+			"title": "Виконано",
+			"name": "delivered",
+			"type": "default"
+		},
+		{
+			"id": 4,
+			"title": "Скасовано",
+			"name": "canceled",
+			"type": "default"
+		},
+		{
+			"id": 5,
+			"title": "Оплачено",
+			"name": "paid",
+			"type": "default"
+		},
+		{
+			"id": 90001,
+			"title": "Чекає дзвінка",
+			"name": "custom-90001",
+			"type": "custom"
+		}
+	]
+}

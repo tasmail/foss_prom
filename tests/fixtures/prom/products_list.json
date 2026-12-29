@@ -1,0 +1,92 @@
+{
+	"group_id": null,
+	"products": [
+		{
+			"id": 800000001,
+			"external_id": "",
+			"name": "Вигаданий товар один",
+			"name_multilang": {
+				"uk": "Вигаданий товар один",
+				"ru": "Вымышленный товар один"
+			},
+			"sku": "PROM-TEST-1",
+			"keywords": "вигадка, тест",
+			"description_multilang": {
+				"uk": "<p>Опис один</p>",
+				"ru": "<p>Описание один</p>"
+			},
+			"selling_type": "universal",
+			"presence": "available",
+			"in_stock": true,
+			"price": 1234.5,
+			"minimum_order_quantity": null,
+			"currency": "UAH",
+			"group": {
+				"id": 600000003,
+				"name": "Вигадані дрібниці"
+			},
+			"prices": [
+				{
+					"price": 1100,
+					"minimum_order_quantity": 10
+				},
+				{
+					"price": 1000,
+					"minimum_order_quantity": 50
+				}
+			],
+			"main_image": "https://example.com/images/1.jpg",
+			"images": [],
+			"status": "on_display",
+			"quantity_in_stock": 7,
+			"measure_unit": "шт.",
+			"is_variation": false,
+			"variation_base_id": null,
+			"variation_group_id": null
+		},
+		{
+			"id": 800000002,
+			"external_id": "PROM-TEST-2",
+			"name": "Вигаданий товар два",
+			"name_multilang": {
+				"uk": "Вигаданий товар два",
+				"ru": "Вымышленный товар два"
+			},
+			"sku": "",
+			"selling_type": "retail",
+			"presence": "available",
+			"price": 99.9,
+			"currency": "UAH",
+			"group": {
+				"id": 600000002,
+				"name": "Вигадані товари"
+			},
+			"prices": [],
+			"status": "on_display",
+			"quantity_in_stock": 0,
+			"measure_unit": "шт."
+		},
+		{
+			"id": 800000003,
+			"external_id": "",
+			"name": "Вигадана послуга",
+			"name_multilang": {
+				"uk": "Вигадана послуга",
+				"ru": "Вымышленная услуга"
+			},
+			"sku": "",
+			"selling_type": "service",
+			"presence": "service",
+			"price": 500,
+			"currency": "UAH",
+			"group": {
+				"id": 600000002,
+				"name": "Вигадані товари"
+			},
+			"prices": [],
+			"status": "on_display",
+			"quantity_in_stock": null,
+			"measure_unit": "послуга"
+		}
+	]
+}

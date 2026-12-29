@@ -1,0 +1,226 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "store_name",
+  "enabled",
+  "company",
+  "column_break_main",
+  "api_token",
+  "orders_section",
+  "import_orders",
+  "orders_from",
+  "orders_cursor",
+  "warehouse",
+  "column_break_orders",
+  "price_list",
+  "taxes_and_charges",
+  "statuses_section",
+  "statuses",
+  "catalog_section",
+  "push_stock",
+  "push_wholesale",
+  "column_break_catalog",
+  "mark_in_stock",
+  "feed_descriptions",
+  "feed_key",
+  "nova_poshta_section",
+  "np_shipping_rule"
+ ],
+ "fields": [
+  {
+   "fieldname": "store_name",
+   "fieldtype": "Data",
+   "label": "Store name",
+   "reqd": 1,
+   "unique": 1,
+   "description": "Any name you like, for example the name of the Prom cabinet."
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "0",
+   "in_list_view": 1,
+   "description": "While off, nothing is read from or sent to Prom for this store and the feed answers \"forbidden\"."
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "api_token",
+   "fieldtype": "Password",
+   "label": "API token",
+   "reqd": 1,
+   "length": 255,
+   "description": "The token made in the Prom cabinet (Settings, API tokens) with read and write access to orders and products. It stays on the server."
+  },
+  {
+   "fieldname": "orders_section",
+   "fieldtype": "Section Break",
+   "label": "Orders"
+  },
+  {
+   "fieldname": "import_orders",
+   "fieldtype": "Check",
+   "label": "Import orders",
+   "default": "1",
+   "description": "Every 10 minutes new Prom orders become draft Sales Orders; their Prom status and payment status are kept up to date."
+  },
+  {
+   "fieldname": "orders_from",
+   "fieldtype": "Datetime",
+   "label": "Import orders created from",
+   "default": "Now",
+   "mandatory_depends_on": "import_orders",
+   "description": "Older orders of the cabinet are never imported."
+  },
+  {
+   "fieldname": "orders_cursor",
+   "fieldtype": "Datetime",
+   "label": "Order changes read up to",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "reqd": 1,
+   "description": "The warehouse of the imported orders and of the stock sent to Prom (a group warehouse counts with its children)."
+  },
+  {
+   "fieldname": "column_break_orders",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "price_list",
+   "fieldtype": "Link",
+   "label": "Price List",
+   "options": "Price List",
+   "reqd": 1,
+   "description": "A selling price list, best one kept for Prom only: its prices go to Prom and its currency is the currency of the feed."
+  },
+  {
+   "fieldname": "taxes_and_charges",
+   "fieldtype": "Link",
+   "label": "Sales Taxes and Charges Template",
+   "options": "Sales Taxes and Charges Template",
+   "description": "Optional. Prom prices include VAT: the template's taxes must be included in the basic rate."
+  },
+  {
+   "fieldname": "statuses_section",
+   "fieldtype": "Section Break",
+   "label": "Order statuses"
+  },
+  {
+   "fieldname": "statuses",
+   "fieldtype": "Table",
+   "label": "Statuses",
+   "options": "Prom Store Status",
+   "description": "Filled by \"Load statuses from Prom\". Tick the statuses whose orders are imported; with none ticked, new (pending) and paid orders are imported."
+  },
+  {
+   "fieldname": "catalog_section",
+   "fieldtype": "Section Break",
+   "label": "Products"
+  },
+  {
+   "fieldname": "push_stock",
+   "fieldtype": "Check",
+   "label": "Send stock and prices",
+   "default": "1",
+   "description": "Every 15 minutes the stock and price of every product linked to a Prom product are sent to Prom."
+  },
+  {
+   "fieldname": "push_wholesale",
+   "fieldtype": "Check",
+   "label": "Send wholesale prices",
+   "default": "0",
+   "description": "Also send the quantity prices: selling Pricing Rules of this price list with a rate and a minimum quantity."
+  },
+  {
+   "fieldname": "column_break_catalog",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mark_in_stock",
+   "fieldtype": "Check",
+   "label": "Mark products in stock",
+   "default": "0",
+   "description": "Tell Prom that available products are in stock and ready to ship."
+  },
+  {
+   "fieldname": "feed_descriptions",
+   "fieldtype": "Check",
+   "label": "Descriptions in the feed",
+   "default": "1",
+   "description": "Put the item's Prom description (else its description) into the product feed."
+  },
+  {
+   "fieldname": "feed_key",
+   "fieldtype": "Password",
+   "label": "Feed key",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "length": 255
+  },
+  {
+   "fieldname": "nova_poshta_section",
+   "fieldtype": "Section Break",
+   "label": "Nova Poshta",
+   "depends_on": "eval:doc.__onload && doc.__onload.nova_poshta"
+  },
+  {
+   "fieldname": "np_shipping_rule",
+   "fieldtype": "Link",
+   "label": "Nova Poshta Shipping Rule",
+   "options": "Shipping Rule",
+   "depends_on": "eval:doc.__onload && doc.__onload.nova_poshta",
+   "description": "Orders delivered by Nova Poshta get this rule and the recipient, branch and cash on delivery of the order."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-29 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Prom",
+ "name": "Prom Store",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Sales Manager",
+   "select": 1
+  },
+  {
+   "role": "Item Manager",
+   "select": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:store_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1
+}

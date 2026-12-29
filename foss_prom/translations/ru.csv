@@ -1,0 +1,93 @@
+Prom.ua Connector,Интеграция с Prom.ua
+Prom Store,Магазин Prom
+Prom Store Status,Статус заказов магазина Prom
+Prom Item,Товар Prom
+Store name,Название магазина
+"Any name you like, for example the name of the Prom cabinet.","Любое название, например название кабинета Prom."
+"While off, nothing is read from or sent to Prom for this store and the feed answers ""forbidden"".","Пока выключено, для этого магазина ничего не читается из Prom и не отправляется туда, а фид отвечает «запрещено»."
+API token,API-токен
+"The token made in the Prom cabinet (Settings, API tokens) with read and write access to orders and products. It stays on the server.","Токен, созданный в кабинете Prom (Настройки, Управление API-токенами), с доступом на чтение и запись к заказам и товарам. Он хранится только на сервере."
+Import orders,Импортировать заказы
+Every 10 minutes new Prom orders become draft Sales Orders; their Prom status and payment status are kept up to date.,Каждые 10 минут новые заказы Prom становятся черновиками заказов клиентов; их статус Prom и статус оплаты обновляются.
+Import orders created from,"Импортировать заказы, созданные с"
+Older orders of the cabinet are never imported.,Более старые заказы кабинета не импортируются.
+The warehouse of the imported orders and of the stock sent to Prom (a group warehouse counts with its children).,"Склад импортированных заказов и остатков, отправляемых в Prom (групповой склад учитывается вместе с дочерними)."
+"A selling price list, best one kept for Prom only: its prices go to Prom and its currency is the currency of the feed.","Прайс-лист продажи, лучше отдельный для Prom: его цены идут в Prom, а его валюта является валютой фида."
+Optional. Prom prices include VAT: the template's taxes must be included in the basic rate.,Необязательно. Цены Prom включают НДС: налоги шаблона должны быть включены в базовую ставку.
+Order statuses,Статусы заказов
+Statuses,Статусы
+"Filled by ""Load statuses from Prom"". Tick the statuses whose orders are imported; with none ticked, new (pending) and paid orders are imported.","Заполняется кнопкой «Загрузить статусы из Prom». Отметьте статусы, заказы с которыми импортируются; если ничего не отмечено, импортируются новые и оплаченные заказы."
+Send stock and prices,Отправлять остатки и цены
+Every 15 minutes the stock and price of every product linked to a Prom product are sent to Prom.,"Каждые 15 минут остаток и цена каждого товара, связанного с товаром Prom, отправляются в Prom."
+Send wholesale prices,Отправлять оптовые цены
+Also send the quantity prices: selling Pricing Rules of this price list with a rate and a minimum quantity.,Также отправлять цены от количества: правила ценообразования продажи этого прайс-листа со ставкой и минимальным количеством.
+Mark products in stock,Отмечать товары в наличии
+Tell Prom that available products are in stock and ready to ship.,"Сообщать Prom, что доступные товары есть в наличии и готовы к отправке."
+Descriptions in the feed,Описания в фиде
+Put the item's Prom description (else its description) into the product feed.,Добавлять в фид товаров описание для Prom (или обычное описание товара).
+Nova Poshta,Новая Почта
+Nova Poshta Shipping Rule,Правило доставки Новой Почты
+"Orders delivered by Nova Poshta get this rule and the recipient, branch and cash on delivery of the order.","Заказы с доставкой Новой Почтой получают это правило, а также получателя, отделение и наложенный платёж из заказа."
+In the feed,В фиде
+The item is an offer of the store's product feed.,Товар является предложением в фиде товаров магазина.
+Prom product ID,ID товара Prom
+"Set by ""Import from Prom"". Stock and prices are sent only for items with a Prom product ID.",Заполняется при «Импорте из Prom». Остатки и цены отправляются только для товаров с ID товара Prom.
+Description for Prom,Описание для Prom
+"The description of the product feed for Prom; when empty, the item's description is used.","Описание для фида товаров Prom; если пусто, используется описание товара."
+Prom client ID,ID клиента Prom
+Prom order ID,ID заказа Prom
+Prom status,Статус Prom
+Prom payment status,Статус оплаты Prom
+Paid out,Выплачено продавцу
+Refunded,Возвращено покупателю
+Test connection,Проверить подключение
+Load statuses from Prom,Загрузить статусы из Prom
+Import orders now,Импортировать заказы сейчас
+Send stock now,Отправить остатки сейчас
+Import from Prom,Импорт из Prom
+Show feed URL,Показать ссылку на фид
+Renew feed key,Обновить ключ фида
+Feed URL,Ссылка на фид
+Save the store first.,Сначала сохраните магазин.
+The current feed URL stops working at once; put the new one into the Prom cabinet. Renew?,Текущая ссылка на фид сразу перестанет работать; укажите новую в кабинете Prom. Обновить?
+"Put this address into the Prom cabinet: import of products by link, with regular updates. Keep it private: it opens the product list of this store.",Укажите этот адрес в кабинете Prom: импорт товаров по ссылке с регулярным обновлением. Не распространяйте его: он открывает список товаров этого магазина.
+"Reads every group and product of the Prom cabinet: groups become Item Groups, products are linked to Items by Prom ID, external ID, SKU or name, missing ones are created, and every product is linked to this store.","Читает все группы и товары кабинета Prom: группы становятся группами продуктов, товары связываются с продуктами по ID Prom, внешнему ID, артикулу или названию, отсутствующие создаются, и каждый товар связывается с этим магазином."
+Language of the names,Язык названий
+Ukrainian,Украинский
+Russian,Русский
+Rename linked items and groups as on Prom,Переименовать связанные товары и группы как на Prom
+Create Item Prices and wholesale Pricing Rules,Создать цены продуктов и оптовые правила ценообразования
+Prices go into the store's price list. A separate price list for Prom is expected: the wholesale Pricing Rules apply to every selling document that uses it.,"Цены попадают в прайс-лист магазина. Ожидается отдельный прайс-лист для Prom: оптовые правила ценообразования действуют в каждом документе продажи, который его использует."
+Propose the Prom stock for warehouse,Предложить остатки Prom для склада
+"Optional. The Prom stock goes into one draft Stock Reconciliation, which you check and submit yourself.","Необязательно. Остатки Prom попадают в один черновик инвентаризации, который вы проверяете и проводите сами."
+Add to Prom store,Добавить в магазин Prom
+Select the items first.,Сначала выберите товары.
+{0} items added to the store.,В магазин добавлено товаров: {0}.
+{0} {1} does not belong to company {2}.,{0} {1} не принадлежит компании {2}.
+Price List {0} is not a selling price list.,Прайс-лист {0} не является прайс-листом продажи.
+The connection to Prom works.,Подключение к Prom работает.
+Order import started; new orders appear in a minute or two.,Импорт заказов запущен; новые заказы появятся через минуту-две.
+Sending stock and prices to Prom started.,Отправка остатков и цен в Prom запущена.
+Enter the API token in Prom Store {0}.,Введите API-токен в магазине Prom {0}.
+Prom Store {0} is not enabled.,Магазин Prom {0} не включён.
+Prom Store {0} does not exist.,Магазина Prom {0} не существует.
+Prom does not answer now. Nothing was changed; try again in a few minutes.,Prom сейчас не отвечает. Ничего не изменено; попробуйте через несколько минут.
+"Prom refused the API token. Check the token, its access rights and its expiry date in the Prom cabinet.","Prom не принял API-токен. Проверьте токен, его права доступа и срок действия в кабинете Prom."
+The order has a value that cannot be read: {0},"Заказ содержит значение, которое невозможно прочитать: {0}"
+The order has no products.,В заказе нет товаров.
+"No Item for the product {0} (SKU {1}, Prom ID {2}).","Нет продукта для товара {0} (артикул {1}, ID Prom {2})."
+"The order was cancelled on Prom, but this Sales Order could not be cancelled: {0}","Заказ отменён на Prom, но этот заказ клиента отменить не удалось: {0}"
+Prom order {0} is already in Sales Order {1}.,Заказ Prom {0} уже есть в заказе клиента {1}.
+"Prom did not set the status ""received"".",Prom не установил статус «принят».
+Prom refused some products:,Prom не принял некоторые товары:
+Choose the language of the names.,Выберите язык названий.
+Warehouse {0} does not belong to company {1}.,Склад {0} не принадлежит компании {1}.
+Import from Prom started; a summary appears here when it is done.,Импорт из Prom запущен; итог появится здесь после завершения.
+Import from Prom stopped: {0},Импорт из Prom остановлен: {0}
+"Import from Prom: {0} linked, {1} created, {2} renamed, {3} skipped.","Импорт из Prom: связано {0}, создано {1}, переименовано {2}, пропущено {3}."
+Draft Stock Reconciliation {0} holds the Prom stock.,Черновик инвентаризации {0} содержит остатки Prom.
+Product {0} was not imported: {1},Товар {0} не импортирован: {1}
+The draft Stock Reconciliation was not made: {0},Черновик инвентаризации не создан: {0}
+Item {0} is a template: link its variants instead.,Продукт {0} является шаблоном: свяжите вместо него его варианты.
+Item {0} is already linked to this store.,Продукт {0} уже связан с этим магазином.
+Prom product {0} is already linked to another item of this store.,Товар Prom {0} уже связан с другим продуктом этого магазина.

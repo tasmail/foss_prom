@@ -1,0 +1,96 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "prom_store",
+  "item_code",
+  "item_name",
+  "column_break_link",
+  "in_feed",
+  "prom_product_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "prom_store",
+   "fieldtype": "Link",
+   "label": "Prom Store",
+   "options": "Prom Store",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "fetch_from": "item_code.item_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_link",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "in_feed",
+   "fieldtype": "Check",
+   "label": "In the feed",
+   "default": "1",
+   "in_list_view": 1,
+   "description": "The item is an offer of the store's product feed."
+  },
+  {
+   "fieldname": "prom_product_id",
+   "fieldtype": "Data",
+   "label": "Prom product ID",
+   "search_index": 1,
+   "in_list_view": 1,
+   "description": "Set by \"Import from Prom\". Stock and prices are sent only for items with a Prom product ID."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-29 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Prom",
+ "name": "Prom Item",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Item Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "hash",
+ "title_field": "item_name",
+ "show_title_field_in_link": 0
+}

@@ -115,9 +115,8 @@ def create_order(store, order, timezone):
 				"item_code": item,
 				"qty": line["qty"],
 				"rate": line["rate"],
-				"discount_percentage": 0
-				if line["rate"]
-				else 100,  # else ERPNext puts the list price for a rate of 0
+				# An ERPNext without `flag_zero_rates_entered` puts the list price for a rate of 0.
+				"discount_percentage": 0 if line["rate"] else 100,
 				"warehouse": store.warehouse,
 				"delivery_date": values["delivery_date"],
 			}

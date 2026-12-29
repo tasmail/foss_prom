@@ -165,7 +165,7 @@ def test_prices_in_another_currency_are_not_pushed():
 	make_store(push_wholesale=1)
 	link(ITEMS[0], "800000001")
 	price(ITEMS[0], 30)
-	rule(ITEMS[0], 10, 25)
+	rule(ITEMS[0], 10, 25, currency="EUR")
 	transport = use_transport()
 	stock.push_store(STORE)
 	row = transport.calls("POST /products/edit")[0]["body"][0]

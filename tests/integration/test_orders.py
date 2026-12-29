@@ -42,7 +42,7 @@ def test_new_orders_become_draft_sales_orders_with_customer_and_contact():
 	transport = use_transport()
 	summary = run()
 	assert summary == {"created": 2, "updated": 0, "cancelled": 0, "failed": 0}
-	listed = transport.calls("GET /orders/list")
+	listed = [c for c in transport.calls("GET /orders/list") if "last_id" not in c["params"]]  # first pages
 	assert [c["params"].get("status") for c in listed] == ["pending", "paid", None]
 	assert all(c["params"]["date_from"].startswith("2026-01-01T") for c in listed[:2])
 	assert "last_modified_from" in listed[2]["params"]
@@ -282,11 +282,21 @@ def test_the_charge_of_the_shipping_rule_is_not_a_difference():
 	assert doc.grand_total == 2549 and doc.prom_total_differs == 0
 
 
-def test_a_line_with_price_0_stays_0():
+def test_a_line_with_price_0_stays_0(monkeypatch):
+	from erpnext.controllers.accounts_controller import AccountsController
+
+	# ERPNext keeps a 0 by itself only where it has this step
+	monkeypatch.setattr(AccountsController, "flag_zero_rates_entered", lambda self: None, raising=False)
 	make_store()
 	setup_links()
 	frappe.get_doc(
-		{"doctype": "Item Price", "item_code": ITEMS[2], "price_list": PRICE_LIST, "price_list_rate": 50}
+		{
+			"doctype": "Item Price",
+			"item_code": ITEMS[2],
+			"price_list": PRICE_LIST,
+			"price_list_rate": 50,
+			"valid_from": "2026-01-01",  # before the date of the order
+		}
 	).insert()
 	data = fixture("orders_list")
 	data["orders"][1]["products"][1]["price"] = "0 грн"

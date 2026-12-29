@@ -16,19 +16,23 @@ feed. It is not made or endorsed by Prom.ua.
 - **Order import** (every 10 minutes, "Import orders now"). New orders of the ticked statuses (none ticked: new and paid),
   created after "Import orders created from" (set to the moment the store is made), become **draft** Sales Orders: the
   Prom order number in `po_no` and `prom_order_id`, the order date in the site's time zone as order and delivery date,
-  the store's warehouse, price list and tax template, the Prom unit prices with pricing rules ignored, UTM source
+  the store's warehouse, price list and tax template, the Prom unit prices in UAH with pricing rules ignored, UTM source
   "Prom.ua" and the order source as UTM medium (Portal, Site, Cabinet, Mobile, Bigl). The buyer is the Customer with the
   same Prom client id, else a new individual Customer with a Contact (phone, e-mail); a buyer without a Prom client id
   always gets a new Customer. Each line takes the Item linked to the Prom product in the store, else the Item whose code
   is the product's external id, else its SKU; an order with a product that matches nothing is not made, is named in the
   Error Log once a day and is tried again on every run. The buyer's comment, the delivery and payment chosen and the
-  address are added as a comment on the order. Delivery cost is not added.
+  address are added as a comment on the order. Delivery cost is not added. When the total of the Sales Order (without
+  the charge of its Shipping Rule) is not the order amount on Prom, for example because of a promo code, a comment says so
+  and "The total differs from Prom" stays ticked until the totals match; the list of Sales Orders can be filtered by it.
+  The Prom fields of a Sales Order are written by the import only: a change through the API is dropped.
 - **Order changes.** Every run also reads the orders changed since the last complete run (with a 10-minute overlap) and
   updates the Prom status and payment status (Unknown, Unpaid, Paid, Refunded, Paid out) of imported orders. An order
   cancelled on Prom cancels its submitted Sales Order; when that is not possible (for example a Delivery Note exists), the
   reason goes to the Error Log and to a comment on the order. A draft order only shows the Prom status.
 - **"Received" on submit.** Submitting a Sales Order of Prom tells Prom the order is received, in the background after
-  the commit; a failure is logged and never blocks the submit. Cancelling in ERPNext sends nothing to Prom.
+  the commit; a failure is logged and never blocks the submit. Nothing is sent for an order already cancelled on Prom.
+  Cancelling in ERPNext sends nothing to Prom.
 - **Nova Poshta** (only with the Nova Poshta Delivery app `foss_nova_poshta` and a Shipping Rule chosen in the store).
   An order delivered by Nova Poshta gets that rule and the app's delivery fields: to a branch, a parcel locker or the
   door, the branch and city when the branch is in the Nova Poshta directory, the recipient's name and phone, and cash on
@@ -39,7 +43,8 @@ feed. It is not made or endorsed by Prom.ua.
 - **Stock and prices** (every 15 minutes, "Send stock now"). Every Item of the store with a Prom product id is sent to
   Prom, 100 per call: the quantity in the store warehouse (with its children) minus what open orders reserve, never
   below zero; available or not; the price of the plain selling row of the price list (no customer, no batch, the stock
-  UOM, valid today), left out when there is none; with "Send wholesale prices" the quantity prices from the selling
+  UOM or none, valid today), left out when there is none or when the price list is not in UAH (the feed carries those
+  prices with their currency); with "Send wholesale prices" the quantity prices from the selling
   Pricing Rules of the price list that set a rate from a minimum quantity for anyone; with "Mark products in stock" the
   in-stock flag. Prom's refusals are written to one Error Log entry per run.
 - **Feed.** "Show feed URL" gives the address Prom reads products from (import by link in the Prom cabinet); it carries
@@ -55,7 +60,8 @@ feed. It is not made or endorsed by Prom.ua.
   name in Ukrainian or Russian, the group, the unit when such a UOM exists, the description for Prom); every product gets
   a `Prom Item` in the feed. Options: rename linked items and groups as on Prom; create Item Prices and wholesale Pricing
   Rules in the store's price list (the rules apply to every selling document that uses that price list, so a separate
-  price list for Prom is expected); propose the Prom stock as one draft Stock Reconciliation in a chosen warehouse, which
+  price list for Prom is expected; a product whose currency on Prom is not that of the price list gets no price, and the
+  summary counts them); propose the Prom stock as one draft Stock Reconciliation in a chosen warehouse, which
   the staff check and submit. A summary is shown and kept as a comment on the store.
 
 How to check it on a test site: `docs/qa-test.md`.
@@ -65,7 +71,7 @@ How to check it on a test site: `docs/qa-test.md`.
 These are not settled by Prom's public documentation and are checked with a test company in QA (`docs/qa-test.md`):
 the format of the unit price text in orders, the page size and rate limits of the API, whether Prom accepts the feed's
 tag set as written, whether an item code with spaces, Cyrillic letters or more than 20 characters is accepted as an offer
-id, whether an Item Group name is accepted as a category id, and whether Prom returns the feed's offer id as the
+id, whether a price sent for a product in another currency is read in that currency, whether an Item Group name is accepted as a category id, and whether Prom returns the feed's offer id as the
 product's external id.
 
 ## Security decisions

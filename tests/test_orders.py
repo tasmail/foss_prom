@@ -83,6 +83,7 @@ def test_order_values_use_the_local_date():
 		"delivery_date": "2026-12-28",
 		"prom_status": "pending",
 		"prom_payment_status": "Unknown",
+		"prom_total": 2469.0,
 		"utm_source": "Prom.ua",
 		"utm_medium": "Portal",
 	}

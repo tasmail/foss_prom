@@ -14,8 +14,8 @@ from werkzeug.wrappers import Response
 
 from foss_prom import stock
 from foss_prom.prom_api import feed as yml
+from foss_prom.prom_api.catalog import CURRENCY as BASE_CURRENCY
 
-BASE_CURRENCY = "UAH"
 XML = "application/xml; charset=utf-8"
 
 

@@ -2,15 +2,24 @@
 
 import frappe
 from frappe import _
-from frappe.utils import escape_html, get_datetime, get_system_timezone, now_datetime, validate_email_address
+from frappe.utils import (
+	escape_html,
+	flt,
+	get_datetime,
+	get_system_timezone,
+	now_datetime,
+	validate_email_address,
+)
 
 from foss_prom import frappe_glue
 from foss_prom.prom_api import orders as prom
+from foss_prom.prom_api.catalog import CURRENCY
 from foss_prom.prom_api.client import PromError
 
 ORDERS_PATH = "/orders/list"
 STATUS_PATH = "/orders/set_status"
 SAVEPOINT = "prom_order"
+PROM_FIELDS = ("prom_store", "prom_order_id", "prom_status", "prom_payment_status", "prom_total")
 
 
 class OrderSkipped(Exception):
@@ -106,6 +115,9 @@ def create_order(store, order, timezone):
 				"item_code": item,
 				"qty": line["qty"],
 				"rate": line["rate"],
+				"discount_percentage": 0
+				if line["rate"]
+				else 100,  # else ERPNext puts the list price for a rate of 0
 				"warehouse": store.warehouse,
 				"delivery_date": values["delivery_date"],
 			}
@@ -116,7 +128,7 @@ def create_order(store, order, timezone):
 			"company": store.company,
 			"customer": find_or_create_customer(order),
 			"order_type": "Sales",
-			"currency": frappe.db.get_value("Price List", store.price_list, "currency"),
+			"currency": CURRENCY,  # whatever the currency of the price list is
 			"selling_price_list": store.price_list,
 			"set_warehouse": store.warehouse,
 			"ignore_pricing_rule": 1,
@@ -133,7 +145,15 @@ def create_order(store, order, timezone):
 		sales_order.taxes_and_charges = store.taxes_and_charges
 		sales_order.append_taxes_from_master()
 	set_nova_poshta(store, order, sales_order)
+	sales_order.flags.prom_import = True
 	sales_order.insert(ignore_permissions=True)
+	if sales_order.prom_total_differs:
+		message = _(
+			"The total of this order is {0}, but {1} on Prom. Check the prices, discounts and promo codes before you submit it."
+		)
+		sales_order.add_comment(
+			"Comment", escape_html(message.format(prom_amount(sales_order), sales_order.prom_total))
+		)
 	note = prom.note(order)
 	if note:
 		text = "<br>".join(f"{escape_html(_(label))}: {escape_html(value)}" for label, value in note)
@@ -234,10 +254,28 @@ def update_one(store, order, summary):
 	frappe.db.commit()
 
 
+def prom_amount(doc):
+	"""The total to compare with Prom's, which has no delivery cost: without the charge of the Shipping Rule."""
+	account = doc.shipping_rule and frappe.db.get_value("Shipping Rule", doc.shipping_rule, "account")
+	delivery = sum(
+		flt(row.tax_amount)
+		for row in doc.taxes
+		if account and row.charge_type == "Actual" and row.account_head == account
+	)
+	return flt(doc.grand_total - delivery, 2)
+
+
 def validate(doc, method=None):
-	"""One open Sales Order per Prom order and store (a cancelled one does not count)."""
-	if not (doc.get("prom_store") and doc.get("prom_order_id")):
+	"""Only the import writes the Prom fields: any other save keeps the stored values. One open Sales Order per Prom
+	order and store (a cancelled one does not count), marked while its total is not Prom's."""
+	if not doc.flags.prom_import:
+		saved = doc.get_doc_before_save()
+		for field in PROM_FIELDS:
+			doc.set(field, saved.get(field) if saved else None)
+	doc.prom_total_differs = 0
+	if not (doc.prom_store and doc.prom_order_id):
 		return
+	doc.prom_total_differs = int(abs(prom_amount(doc) - flt(doc.prom_total)) >= 0.01)
 	other = frappe.db.get_value(
 		"Sales Order",
 		{
@@ -252,8 +290,9 @@ def validate(doc, method=None):
 
 
 def on_submit(doc, method=None):
-	"""Submitting the order tells Prom it is received; sent after the commit, never blocking the submit."""
-	if doc.get("prom_store") and doc.get("prom_order_id"):
+	"""Submitting the order tells Prom it is received, unless it is cancelled there; sent after the commit, never
+	blocking the submit."""
+	if doc.get("prom_store") and doc.get("prom_order_id") and not prom.is_cancelled(doc.prom_status):
 		frappe.enqueue(
 			"foss_prom.orders.send_received",
 			queue="short",

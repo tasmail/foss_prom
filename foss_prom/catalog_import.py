@@ -45,6 +45,10 @@ def run(store, language="uk", rename=0, prices=0, stock_warehouse=None, user=Non
 		message = _("Import from Prom: {0} linked, {1} created, {2} renamed, {3} skipped.").format(
 			summary["linked"], summary["created"], summary["renamed"], summary["skipped"]
 		)
+		if summary["unpriced"]:
+			message += " " + _(
+				"The prices of {0} products were not written: their currency on Prom is not the currency of the price list."
+			).format(summary["unpriced"])
 		if summary["reconciliation"]:
 			message += " " + _("Draft Stock Reconciliation {0} holds the Prom stock.").format(
 				summary["reconciliation"]
@@ -164,17 +168,18 @@ def link(store, item, prom_id):
 
 
 def set_price(store, item, rate):
-	"""The plain selling row of the store's price list in the stock UOM."""
+	"""The plain selling row of the store's price list in the stock UOM, or the one without a UOM."""
 	uom = frappe.db.get_value("Item", item, "stock_uom")
 	name = frappe.db.get_value(
 		"Item Price",
 		{
 			"item_code": item,
 			"price_list": store.price_list,
-			"uom": uom,
+			"uom": ("in", (uom, "", None)),
 			"customer": ("is", "not set"),
 			"batch_no": ("is", "not set"),
 		},
+		order_by="uom desc",
 	)
 	if name:
 		frappe.db.set_value("Item Price", name, "price_list_rate", rate)
@@ -223,7 +228,7 @@ def set_wholesale(store, item, grid, currency):
 
 
 def import_catalog(store, language, rename, prices, stock_warehouse):
-	summary = {"linked": 0, "created": 0, "renamed": 0, "skipped": 0, "reconciliation": None}
+	summary = {"linked": 0, "created": 0, "renamed": 0, "skipped": 0, "unpriced": 0, "reconciliation": None}
 	client = frappe_glue.client_for(store)
 	groups = import_groups(catalog.group_rows(list(client.groups()), language), rename, summary)
 	frappe.db.commit()
@@ -244,9 +249,11 @@ def import_catalog(store, language, rename, prices, stock_warehouse):
 				item = create_item(row, groups.get(row["group_id"]) or default_group)
 				summary["created"] += 1
 			link(store.name, item, row["prom_product_id"])
-			if prices and row["price"]:
-				set_price(store, item, row["price"])
-			if prices:
+			if prices and row["currency"] != currency:
+				summary["unpriced"] += 1
+			elif prices:
+				if row["price"]:
+					set_price(store, item, row["price"])
 				set_wholesale(store, item, row["wholesale"], currency)
 			if (
 				stock_warehouse

@@ -79,7 +79,6 @@ The order has no products.,У замовленні немає товарів.
 "The order was cancelled on Prom, but this Sales Order could not be cancelled: {0}","Замовлення скасовано на Prom, але це замовлення клієнта скасувати не вдалося: {0}"
 Prom order {0} is already in Sales Order {1}.,Замовлення Prom {0} уже є в замовленні клієнта {1}.
 "Prom did not set the status ""received"".",Prom не встановив статус «прийнято».
-Prom refused some products:,Prom не прийняв деякі товари:
 Choose the language of the names.,Виберіть мову назв.
 Warehouse {0} does not belong to company {1}.,Склад {0} не належить компанії {1}.
 Import from Prom started; a summary appears here when it is done.,Імпорт з Prom запущено; підсумок з'явиться тут після завершення.
@@ -91,3 +90,9 @@ The draft Stock Reconciliation was not made: {0},Чернетку інвента
 Item {0} is a template: link its variants instead.,Номенклатура {0} є шаблоном: пов'яжіть замість неї її варіанти.
 Item {0} is already linked to this store.,Номенклатура {0} уже пов'язана з цим магазином.
 Prom product {0} is already linked to another item of this store.,Товар Prom {0} уже пов'язаний з іншою номенклатурою цього магазину.
+Some products were not updated on Prom:,Деякі товари не оновлено на Prom:
+Total on Prom,Сума на Prom
+The total differs from Prom,Сума відрізняється від Prom
+"The total of this order is {0}, but {1} on Prom. Check the prices, discounts and promo codes before you submit it.","Сума цього замовлення {0}, а на Prom {1}. Перевірте ціни, знижки та промокоди, перш ніж проводити його."
+The Prom product ID {0} is not a number.,ID товару Prom {0} не є числом.
+The prices of {0} products were not written: their currency on Prom is not the currency of the price list.,Ціни {0} товарів не записано: їхня валюта на Prom не збігається з валютою прайс-листа.

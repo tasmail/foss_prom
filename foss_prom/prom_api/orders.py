@@ -126,6 +126,7 @@ def order_values(order, timezone):
 		"delivery_date": created.date().isoformat(),
 		"prom_status": order.get("status") or "",
 		"prom_payment_status": payment_status(order),
+		"prom_total": parse_price(order["price"]),  # after discounts, without the delivery
 		"utm_source": UTM_SOURCE,
 		"utm_medium": utm_medium(order),
 	}

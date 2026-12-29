@@ -6,7 +6,9 @@ import pytest
 from foss_prom import orders
 from tests.fakes import fixture
 from tests.integration.conftest import (
+	COMPANY,
 	ITEMS,
+	PRICE_LIST,
 	STORE,
 	error_logs,
 	link,
@@ -230,8 +232,129 @@ def test_a_second_open_order_for_the_same_prom_order_is_refused():
 	first = frappe.get_doc("Sales Order", prom_orders()[0].name)
 	copy_doc = frappe.copy_doc(first)
 	copy_doc.prom_store, copy_doc.prom_order_id, copy_doc.po_no = STORE, "900000101", "another"
+	copy_doc.flags.prom_import = True
 	with pytest.raises(frappe.ValidationError, match="already in Sales Order"):
 		copy_doc.insert()
+
+
+def comments(name):
+	return frappe.get_all("Comment", {"reference_name": name, "comment_type": "Comment"}, pluck="content")
+
+
+def test_a_total_other_than_on_prom_is_marked_until_it_is_corrected():
+	make_store()
+	setup_links()
+	data = fixture("orders_list")
+	data["orders"][0]["price"] = "2 400,00 грн."  # a promo code of 69 UAH; the lines keep their prices
+	use_transport(order_answers(data))
+	run()
+	first, second = [frappe.get_doc("Sales Order", row.name) for row in prom_orders()]
+	assert (first.prom_total, first.prom_total_differs, first.grand_total) == (2400, 1, 2469)
+	assert any("2469.0" in c and "2400.0" in c for c in comments(first.name))
+	assert second.prom_total_differs == 0 and not any("promo codes" in c for c in comments(second.name))
+	first.discount_amount = 69
+	first.save()
+	assert first.grand_total == 2400 and first.prom_total_differs == 0
+
+
+def test_the_charge_of_the_shipping_rule_is_not_a_difference():
+	rule = frappe.get_doc(
+		{
+			"doctype": "Shipping Rule",
+			"label": "Prom Test Delivery",
+			"shipping_rule_type": "Selling",
+			"calculate_based_on": "Fixed",
+			"shipping_amount": 80,
+			"company": COMPANY,
+			"account": frappe.db.get_value(
+				"Account", {"company": COMPANY, "is_group": 0, "root_type": "Expense"}
+			),
+			"cost_center": frappe.db.get_value("Cost Center", {"company": COMPANY, "is_group": 0}),
+		}
+	).insert()
+	make_store()
+	setup_links()
+	use_transport()
+	run()
+	doc = frappe.get_doc("Sales Order", prom_orders()[0].name)
+	doc.shipping_rule = rule.name
+	doc.save()
+	assert doc.grand_total == 2549 and doc.prom_total_differs == 0
+
+
+def test_a_line_with_price_0_stays_0():
+	make_store()
+	setup_links()
+	frappe.get_doc(
+		{"doctype": "Item Price", "item_code": ITEMS[2], "price_list": PRICE_LIST, "price_list_rate": 50}
+	).insert()
+	data = fixture("orders_list")
+	data["orders"][1]["products"][1]["price"] = "0 грн"
+	data["orders"][1]["price"] = "99,90 грн"
+	use_transport(order_answers(data))
+	run()
+	doc = frappe.get_doc("Sales Order", prom_orders()[1].name)
+	assert [i.rate for i in doc.items] == [99.9, 0] and doc.prom_total_differs == 0
+	doc.save()
+	assert [i.rate for i in doc.items] == [99.9, 0]
+
+
+def test_the_order_is_in_uah_whatever_the_currency_of_the_price_list():
+	frappe.db.set_value("Currency", "EUR", "enabled", 1)
+	frappe.db.set_value("Price List", PRICE_LIST, "currency", "EUR")
+	frappe.get_doc(
+		{
+			"doctype": "Currency Exchange",
+			"date": "2020-01-01",
+			"from_currency": "EUR",
+			"to_currency": "UAH",
+			"exchange_rate": 45.5,
+			"for_selling": 1,
+			"for_buying": 0,
+		}
+	).insert()
+	frappe.db.set_single_value("Accounts Settings", "allow_stale", 1)
+	make_store()
+	setup_links()
+	use_transport()
+	assert run()["created"] == 2
+	doc = frappe.get_doc("Sales Order", prom_orders()[0].name)
+	assert (doc.currency, doc.price_list_currency) == ("UAH", "EUR")
+	assert doc.items[0].rate == 1234.5 and doc.base_grand_total == 2469 and doc.prom_total_differs == 0
+
+
+def test_an_order_cancelled_on_prom_is_not_reported_received(monkeypatch):
+	make_store()
+	setup_links()
+	use_transport()
+	run()
+	use_transport(order_answers(changed=fixture("orders_changed")))
+	run()
+	started = []
+	monkeypatch.setattr(frappe, "enqueue", lambda method, **kwargs: started.append(method))
+	frappe.get_doc("Sales Order", prom_orders()[0].name).submit()
+	assert "foss_prom.orders.send_received" not in started
+
+
+def test_a_write_from_outside_does_not_change_the_prom_fields(monkeypatch):
+	make_store()
+	setup_links()
+	use_transport()
+	run()
+	doc = frappe.get_doc("Sales Order", prom_orders()[0].name)
+	doc.update({"prom_order_id": "1", "prom_store": None, "prom_status": "x", "prom_total": 1})
+	doc.save()
+	doc.reload()
+	assert (doc.prom_store, doc.prom_order_id, doc.prom_status) == (STORE, "900000101", "pending")
+	assert doc.prom_total == 2469
+	values = frappe.copy_doc(doc).as_dict()
+	values.update(prom_store=STORE, prom_order_id="777", po_no="outside", flags={"prom_import": 1})
+	new = frappe.get_doc(values).insert()
+	assert not new.prom_store and not new.prom_order_id
+	started = []
+	monkeypatch.setattr(frappe, "enqueue", lambda method, **kwargs: started.append(method))
+	new.submit()
+	assert "foss_prom.orders.send_received" not in started
 
 
 def test_nova_poshta_fields_with_the_nova_poshta_app():

@@ -28,11 +28,13 @@ questions (README, "Not confirmed yet") are written down by hand, without names,
 2. Run "Import orders now" again: no second order.
 3. Place an order with a product whose SKU matches no item: no Sales Order, one Error Log entry "Prom <store>: order
    <number>" naming the product (no phone, no e-mail in it). Give the item that code: the next run imports it.
-4. Submit the first Sales Order: within a minute the order is "Прийнято" in the Prom cabinet.
-5. Cancel that order in the Prom cabinet: within 10 minutes the Sales Order is cancelled and its Prom status is
+4. Place an order with a promo code or a discount: the draft has a comment with both totals and "The total differs from
+   Prom" ticked; after the discount is entered in ERPNext and the order saved, the tick is gone.
+5. Submit the first Sales Order: within a minute the order is "Прийнято" in the Prom cabinet.
+6. Cancel that order in the Prom cabinet: within 10 minutes the Sales Order is cancelled and its Prom status is
    `canceled`. Repeat with an order that has a submitted Delivery Note: the Sales Order stays, a comment and an Error Log
    entry say why. Mark an order paid on Prom: the payment status follows.
-6. With the Nova Poshta Delivery app: choose a Nova Poshta Shipping Rule in the store; a Prom order to a Nova Poshta
+7. With the Nova Poshta Delivery app: choose a Nova Poshta Shipping Rule in the store; a Prom order to a Nova Poshta
    branch with cash on delivery gets the rule, the branch, the city, the recipient, the phone and cash on delivery. Write
    down whether `recipient_warehouse_id` is the branch's reference.
 

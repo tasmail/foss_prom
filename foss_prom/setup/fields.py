@@ -40,6 +40,7 @@ def custom_fields():
 				"fieldtype": "Section Break",
 				"label": "Prom",
 				"collapsible": 1,
+				"collapsible_depends_on": "prom_total_differs",
 				"depends_on": "prom_order_id",
 				"insert_after": "po_date",
 			},
@@ -55,6 +56,20 @@ def custom_fields():
 				allow_on_submit=1,
 				in_standard_filter=1,
 				insert_after="prom_status",
+			),
+			_result(
+				"prom_total",
+				"Total on Prom",
+				"Currency",
+				options="currency",
+				insert_after="prom_payment_status",
+			),
+			_result(
+				"prom_total_differs",
+				"The total differs from Prom",
+				"Check",
+				in_standard_filter=1,
+				insert_after="prom_total",
 			),
 		],
 	}

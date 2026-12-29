@@ -81,9 +81,15 @@ def test_product_rows():
 		"uom": "шт",
 		"is_stock_item": 1,
 		"price": 1234.5,
+		"currency": "UAH",
 		"wholesale": [(10.0, 1100.0), (50.0, 1000.0)],
 		"quantity": 7,
 	}
 	assert two["external_id"] == "PROM-TEST-2" and two["description"] == "" and two["quantity"] == 0
 	assert service["is_stock_item"] == 0 and service["quantity"] is None
 	assert catalog.product_row({"id": 9, "name": "X"}, "ru")["group_id"] == ""
+
+
+def test_a_prom_id_is_plain_digits():
+	assert catalog.is_prom_id("800000001")
+	assert not any(catalog.is_prom_id(value) for value in ("", "80-1", "abc", "1.5", "²", " 1"))

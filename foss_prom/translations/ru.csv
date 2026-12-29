@@ -79,7 +79,6 @@ The order has no products.,В заказе нет товаров.
 "The order was cancelled on Prom, but this Sales Order could not be cancelled: {0}","Заказ отменён на Prom, но этот заказ клиента отменить не удалось: {0}"
 Prom order {0} is already in Sales Order {1}.,Заказ Prom {0} уже есть в заказе клиента {1}.
 "Prom did not set the status ""received"".",Prom не установил статус «принят».
-Prom refused some products:,Prom не принял некоторые товары:
 Choose the language of the names.,Выберите язык названий.
 Warehouse {0} does not belong to company {1}.,Склад {0} не принадлежит компании {1}.
 Import from Prom started; a summary appears here when it is done.,Импорт из Prom запущен; итог появится здесь после завершения.
@@ -91,3 +90,9 @@ The draft Stock Reconciliation was not made: {0},Черновик инвента
 Item {0} is a template: link its variants instead.,Продукт {0} является шаблоном: свяжите вместо него его варианты.
 Item {0} is already linked to this store.,Продукт {0} уже связан с этим магазином.
 Prom product {0} is already linked to another item of this store.,Товар Prom {0} уже связан с другим продуктом этого магазина.
+Some products were not updated on Prom:,Некоторые товары не обновлены на Prom:
+Total on Prom,Сумма на Prom
+The total differs from Prom,Сумма отличается от Prom
+"The total of this order is {0}, but {1} on Prom. Check the prices, discounts and promo codes before you submit it.","Сумма этого заказа {0}, а на Prom {1}. Проверьте цены, скидки и промокоды, прежде чем проводить его."
+The Prom product ID {0} is not a number.,ID товара Prom {0} не является числом.
+The prices of {0} products were not written: their currency on Prom is not the currency of the price list.,Цены {0} товаров не записаны: их валюта на Prom не совпадает с валютой прайс-листа.

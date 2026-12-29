@@ -31,21 +31,29 @@ def test_paging_asks_for_the_smallest_id_minus_one_because_last_id_is_inclusive(
 	ids = [row["id"] for row in client.orders(status="pending")]
 	assert len(ids) == 250 and len(set(ids)) == 250 and ids[0] == 1249 and ids[-1] == 1000
 	calls = transport.calls("GET /orders/list")
-	assert [c["params"].get("last_id") for c in calls] == [None, "1149", "1049"]
+	assert [c["params"].get("last_id") for c in calls] == [None, "1149", "1049", "999"]
 	assert all(c["params"]["limit"] == "100" and c["params"]["status"] == "pending" for c in calls)
 	assert all("sort_dir" not in c["params"] for c in calls)
 
 
-def test_a_full_last_page_asks_once_more_and_stops_on_an_empty_page():
-	client, transport = make({"GET /orders/list": first_page("orders", orders(200))})
-	assert len(list(client.orders())) == 200
-	assert [c["params"].get("last_id") for c in transport.calls("GET /orders/list")] == [None, "1099", "999"]
+def test_a_page_shorter_than_the_limit_does_not_end_the_list():
+	capped = first_page("orders", orders(50))
+	client, transport = make(
+		{"GET /orders/list": lambda params, body: capped({**params, "limit": "20"}, body)}  # Prom's own cap
+	)
+	assert [row["id"] for row in client.orders()] == list(range(1049, 999, -1))
+	assert [c["params"].get("last_id") for c in transport.calls("GET /orders/list")] == [
+		None,
+		"1029",
+		"1009",
+		"999",
+	]
 
 
 def test_paging_stops_when_the_server_ignores_last_id():
 	full = {"orders": orders(100)}
 	client, transport = make({"GET /orders/list": lambda params, body: (200, full)})
-	assert len(list(client.orders())) == 200
+	assert len(list(client.orders())) == 100  # the repeated page is not taken twice
 	assert len(transport.calls("GET /orders/list")) == 2
 
 

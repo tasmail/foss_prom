@@ -76,3 +76,27 @@ def test_a_prom_failure_stops_the_import_with_a_message():
 	use_transport({"GET /groups/list": (401, {"error": "no"})})
 	assert "token" in catalog_import.run(STORE)
 	assert "HTTP status: 401" in error_logs()[0].error
+
+
+def test_hryvnia_prices_are_not_written_into_a_price_list_in_another_currency():
+	frappe.db.set_value("Price List", PRICE_LIST, "currency", "EUR")
+	make_store()
+	use_transport()
+	message = catalog_import.run(STORE, "uk", prices=1)
+	assert "The prices of 3 products were not written" in message and "2 linked, 1 created" in message
+	assert not frappe.db.exists("Item Price", {"price_list": PRICE_LIST})
+	assert not frappe.db.exists("Pricing Rule", {"for_price_list": PRICE_LIST})
+
+
+def test_the_import_updates_a_price_without_a_uom():
+	frappe.get_doc(
+		{"doctype": "Item Price", "item_code": ITEMS[0], "price_list": PRICE_LIST, "price_list_rate": 1}
+	).insert()
+	frappe.db.set_value("Item Price", {"item_code": ITEMS[0], "price_list": PRICE_LIST}, "uom", None)
+	make_store()
+	use_transport()
+	catalog_import.run(STORE, "uk", prices=1)
+	rates = frappe.get_all(
+		"Item Price", {"item_code": ITEMS[0], "price_list": PRICE_LIST}, pluck="price_list_rate"
+	)
+	assert rates == [1234.5]

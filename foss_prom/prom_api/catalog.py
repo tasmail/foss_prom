@@ -5,6 +5,12 @@ This module never imports Frappe.
 
 from foss_prom.prom_api.client import PAGE
 
+CURRENCY = "UAH"  # the currency of Prom orders
+
+
+def is_prom_id(value):
+	return value.isascii() and value.isdigit()
+
 
 def available_qty(actual, reserved):
 	"""What can be sold: the stock in the store warehouse minus what open orders reserve, never below zero."""
@@ -97,6 +103,7 @@ def product_row(product, language):
 		"uom": (product.get("measure_unit") or "").strip().rstrip("."),
 		"is_stock_item": 0 if product.get("selling_type") == "service" else 1,
 		"price": product.get("price"),
+		"currency": product.get("currency") or CURRENCY,
 		"wholesale": [
 			(float(p["minimum_order_quantity"]), float(p["price"]))
 			for p in product.get("prices") or []

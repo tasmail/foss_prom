@@ -39,8 +39,8 @@ def _valid_today(table, today):
 
 
 def prices(item_codes, price_list):
-	"""`{item_code: rate}`: the plain selling row of the price list (no customer, no batch, the stock UOM, valid
-	today); of several, the one valid from the latest date."""
+	"""`{item_code: rate}`: the plain selling row of the price list (no customer, no batch, the stock UOM or none,
+	valid today); of several, the one valid from the latest date, then the one with the UOM."""
 	if not item_codes:
 		return {}
 	price, item = frappe.qb.DocType("Item Price"), frappe.qb.DocType("Item")
@@ -53,12 +53,13 @@ def prices(item_codes, price_list):
 		.where(
 			price.item_code.isin(list(item_codes))
 			& (price.price_list == price_list)
-			& (price.uom == item.stock_uom)
+			& ((price.uom == item.stock_uom) | price.uom.isnull() | (price.uom == ""))
 			& (price.customer.isnull() | (price.customer == ""))
 			& (price.batch_no.isnull() | (price.batch_no == ""))
 			& _valid_today(price, today)
 		)
 		.orderby(price.valid_from)
+		.orderby(price.uom)
 	).run()
 	return {code: rate for code, rate in rows}
 
@@ -108,12 +109,15 @@ def item_details(item_codes):
 
 
 def push_rows(store, links):
-	"""The `/products/edit` rows of `links` (`{item_code: prom_product_id}`); a disabled Item is not available."""
+	"""The `/products/edit` rows of `links` (`{item_code: prom_product_id}`); a disabled Item is not available. The
+	edit call has no currency, so the prices of a price list in another currency go only into the feed, which names it."""
 	codes = list(links)
 	details = item_details(codes)
 	qty = quantities(codes, store.warehouse)
-	rates = prices(codes, store.price_list)
-	grids = wholesale(codes, store.price_list, store.company) if store.push_wholesale else None
+	in_prom_currency = frappe.db.get_value("Price List", store.price_list, "currency") == catalog.CURRENCY
+	rates = prices(codes, store.price_list) if in_prom_currency else {}
+	send_grids = store.push_wholesale and in_prom_currency
+	grids = wholesale(codes, store.price_list, store.company) if send_grids else None
 	rows = []
 	for code, prom_id in links.items():
 		item = details.get(code)
@@ -138,26 +142,31 @@ def push_store(store):
 	doc = frappe.get_doc("Prom Store", store)
 	if not (doc.enabled and doc.push_stock):
 		return None
-	links = {
-		row.item_code: row.prom_product_id
-		for row in frappe.get_all(
-			"Prom Item",
-			filters={"prom_store": doc.name, "prom_product_id": ("is", "set")},
-			fields=["item_code", "prom_product_id"],
-		)
-	}
-	if not links:
+	found = frappe.get_all(
+		"Prom Item",
+		filters={"prom_store": doc.name, "prom_product_id": ("is", "set")},
+		fields=["item_code", "prom_product_id"],
+	)
+	if not found:
 		return 0
+	links, errors, sent = {}, [], 0
+	for row in found:
+		if catalog.is_prom_id(row.prom_product_id):
+			links[row.item_code] = row.prom_product_id
+		else:
+			text = _("The Prom product ID {0} is not a number.").format(row.prom_product_id)
+			errors.append(f"{row.item_code}: {text}")
 	client = frappe_glue.client_for(doc)
-	errors, sent = [], 0
 	for batch in catalog.batches(push_rows(doc, links)):
 		try:
 			answer = client.edit_products(batch)
 		except PromError as error:
 			frappe_glue.log_prom_error(doc.name, error, once_a_day=error.retry)
-			return sent
+			break
 		sent += len(batch)
 		errors += catalog.push_errors(answer)
 	if errors:
-		frappe_glue.log(doc.name, _("Prom refused some products:") + "\n" + "\n".join(errors), EDIT_PATH)
+		frappe_glue.log(
+			doc.name, _("Some products were not updated on Prom:") + "\n" + "\n".join(errors), EDIT_PATH
+		)
 	return sent

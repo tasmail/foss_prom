@@ -1,4 +1,5 @@
 import frappe
+import pytest
 
 from foss_prom import stock
 from tests.integration.conftest import (
@@ -135,3 +136,37 @@ def test_a_group_warehouse_counts_its_children():
 	receive(ITEMS[0], 4)
 	parent = frappe.db.get_value("Warehouse", warehouse(), "parent_warehouse")
 	assert stock.quantities([ITEMS[0]], parent) == {ITEMS[0]: 4}
+
+
+def test_a_prom_id_that_is_not_a_number_does_not_stop_the_push():
+	make_store()
+	link(ITEMS[0], "800000001")
+	bad = link(ITEMS[1], "800000002")
+	bad.prom_product_id = "abc"
+	with pytest.raises(frappe.ValidationError, match="not a number"):
+		bad.save()
+	frappe.db.set_value("Prom Item", bad.name, "prom_product_id", "abc")  # stored before the check
+	transport = use_transport()
+	assert stock.push_store(STORE) == 1
+	assert [r["id"] for r in transport.calls("POST /products/edit")[0]["body"]] == [800000001]
+	assert f"{ITEMS[1]}: The Prom product ID abc is not a number." in error_logs()[0].error
+
+
+def test_a_price_without_a_uom_is_found_and_the_one_with_the_uom_wins():
+	price(ITEMS[0], 70)
+	frappe.db.set_value("Item Price", {"item_code": ITEMS[0], "price_list": PRICE_LIST}, "uom", None)
+	assert stock.prices([ITEMS[0]], PRICE_LIST) == {ITEMS[0]: 70}
+	price(ITEMS[0], 80)
+	assert stock.prices([ITEMS[0]], PRICE_LIST) == {ITEMS[0]: 80}
+
+
+def test_prices_in_another_currency_are_not_pushed():
+	frappe.db.set_value("Price List", PRICE_LIST, "currency", "EUR")
+	make_store(push_wholesale=1)
+	link(ITEMS[0], "800000001")
+	price(ITEMS[0], 30)
+	rule(ITEMS[0], 10, 25)
+	transport = use_transport()
+	stock.push_store(STORE)
+	row = transport.calls("POST /products/edit")[0]["body"][0]
+	assert "quantity_in_stock" in row and "price" not in row and "prices" not in row

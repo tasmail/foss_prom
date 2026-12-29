@@ -83,17 +83,18 @@ class Client:
 		"""Every row of a list call, newest first (Prom's default order; `sort_dir` is never sent).
 
 		`last_id` is inclusive ("identifiers no higher than"), so the next page asks for the smallest id of the page
-		minus one. A short page ends the list; a page that does not move down ends it too (the server ignored paging).
+		minus one. Only an empty page ends the list: a short one may be Prom's own cap on the page size. A page that
+		does not move down ends it too (the server ignored paging).
 		"""
 		last_id = None
 		while True:
 			rows = self.get(path, limit=limit, last_id=last_id, **params).get(key) or []
-			yield from rows
-			if len(rows) < limit:
+			if not rows:
 				return
 			smallest = min(int(row["id"]) for row in rows)
 			if last_id is not None and smallest > last_id:
 				return
+			yield from rows
 			last_id = smallest - 1
 
 	# The calls the app uses.

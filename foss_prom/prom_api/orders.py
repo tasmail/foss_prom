@@ -37,7 +37,7 @@ def parse_price(value):
 	"""Prom sends unit prices as text (`"1 234,50 грн"`, NBSP as thousands separator): the number in it."""
 	if isinstance(value, (int, float)):
 		return float(value)
-	text = re.sub(r"[^\d,.\-]", "", str(value or ""))
+	text = re.sub(r"[^\d,.\-]", "", str(value or "")).strip(".,")  # the dot of "грн." is not a decimal point
 	if not re.search(r"\d", text):
 		raise ValueError(f"no price in {value!r}")
 	if "," in text and "." in text:
